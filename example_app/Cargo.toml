@@ -5,4 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-bevy = { version = "0.18", features = ["bevy_remote"] }
+bevy = { version = "0.18", features = ["bevy_remote", "png"] }
+bevy_brp_extras = "0.19"
