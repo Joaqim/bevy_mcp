@@ -7,7 +7,7 @@ This lets AI assistants (Claude, etc.) inspect and manipulate entities, componen
 ## Requirements
 
 - Rust 1.85+
-- A running Bevy 0.18 app with `RemotePlugin` and `RemoteHttpPlugin` enabled
+- A running Bevy 0.18 app with `bevy_brp_extras` enabled
 
 ## Installation
 
@@ -67,27 +67,41 @@ Add to your `claude_desktop_config.json`:
 | `world_list_components` | List component types (all or per-entity) |
 | `registry_schema` | Get the type registry schema |
 | `rpc_discover` | Discover available BRP methods |
+| `screenshot` | Capture a screenshot to a file path |
+| `shutdown` | Gracefully shut down the Bevy app |
+| `set_window_title` | Change the primary window title |
+| `get_diagnostics` | Get FPS and frame time diagnostics |
+| `send_keys` | Simulate key press-hold-release |
+| `type_text` | Type text sequentially with shift handling |
+| `click_mouse` | Single mouse click |
+| `double_click_mouse` | Double click with configurable delay |
+| `send_mouse_button` | Press and hold a mouse button |
+| `move_mouse` | Move cursor by delta or to absolute position |
+| `drag_mouse` | Smooth interpolated drag between positions |
+| `scroll_mouse` | Mouse wheel scroll |
+| `double_tap_gesture` | Trackpad double-tap gesture (macOS) |
+| `pinch_gesture` | Trackpad pinch gesture (macOS) |
+| `rotation_gesture` | Trackpad rotation gesture (macOS) |
 | `manage_targets` | Add, remove, list, or switch Bevy targets |
 
 ## Bevy App Setup
 
-Your Bevy app needs the remote plugins enabled:
+Your Bevy app should use `bevy_brp_extras` for enhanced remote capabilities:
 
 ```rust
 use bevy::prelude::*;
-use bevy::remote::{RemotePlugin, http::RemoteHttpPlugin};
+use bevy_brp_extras::BrpExtrasPlugin;
 
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
-        .add_plugins(RemotePlugin::default())
-        .add_plugins(RemoteHttpPlugin::default())
+        .add_plugins(BrpExtrasPlugin::default())
         // your systems...
         .run();
 }
 ```
 
-This starts a BRP HTTP endpoint on port 15702 (default).
+This starts a BRP HTTP endpoint on port 15702 (default). `BrpExtrasPlugin` composes with existing `RemotePlugin`/`RemoteHttpPlugin` setups if already present, but the extras methods require the plugin to be added.
 
 ## Example App & Tests
 
