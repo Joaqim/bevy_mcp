@@ -132,6 +132,150 @@ pub struct RpcDiscoverParams {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+pub struct ScreenshotParams {
+    /// File path where the screenshot will be saved
+    pub path: String,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct ShutdownParams {
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct SetWindowTitleParams {
+    /// New window title
+    pub title: String,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct GetDiagnosticsParams {
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct SendKeysParams {
+    /// Key codes to press simultaneously (e.g. ["KeyA", "Space", "ShiftLeft"])
+    pub keys: Vec<String>,
+    /// Hold duration in milliseconds (default: 100, max: 60000)
+    pub duration_ms: Option<u32>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct TypeTextParams {
+    /// Text to type (letters, numbers, symbols, newlines, tabs)
+    pub text: String,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct ClickMouseParams {
+    /// Mouse button: "Left", "Right", "Middle", "Back", or "Forward"
+    pub button: String,
+    /// Optional window entity ID to target (defaults to primary window)
+    pub window: Option<u64>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct DoubleClickMouseParams {
+    /// Mouse button: "Left", "Right", "Middle", "Back", or "Forward"
+    pub button: String,
+    /// Delay between clicks in milliseconds (default: 250)
+    pub delay_ms: Option<u32>,
+    /// Optional window entity ID to target (defaults to primary window)
+    pub window: Option<u64>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct SendMouseButtonParams {
+    /// Mouse button: "Left", "Right", "Middle", "Back", or "Forward"
+    pub button: String,
+    /// Hold duration in milliseconds (default: 100, max: 60000)
+    pub duration_ms: Option<u32>,
+    /// Optional window entity ID to target (defaults to primary window)
+    pub window: Option<u64>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct MoveMouseParams {
+    /// Relative movement [x, y] (provide exactly one of delta or position)
+    pub delta: Option<[f32; 2]>,
+    /// Absolute position [x, y] (provide exactly one of delta or position)
+    pub position: Option<[f32; 2]>,
+    /// Optional window entity ID to target (defaults to primary window)
+    pub window: Option<u64>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct DragMouseParams {
+    /// Mouse button: "Left", "Right", "Middle", "Back", or "Forward"
+    pub button: String,
+    /// Starting position [x, y]
+    pub start: [f32; 2],
+    /// Ending position [x, y]
+    pub end: [f32; 2],
+    /// Number of frames to interpolate over
+    pub frames: u32,
+    /// Optional window entity ID to target (defaults to primary window)
+    pub window: Option<u64>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct ScrollMouseParams {
+    /// Horizontal scroll amount
+    pub x: f32,
+    /// Vertical scroll amount
+    pub y: f32,
+    /// Scroll unit: "Line" or "Pixel"
+    pub unit: String,
+    /// Optional window entity ID to target (defaults to primary window)
+    pub window: Option<u64>,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct DoubleTapGestureParams {
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct PinchGestureParams {
+    /// Positive = zoom in, negative = zoom out
+    pub delta: f32,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct RotationGestureParams {
+    /// Rotation in radians
+    pub delta: f32,
+    /// Target Bevy instance name (omit for default)
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
 pub struct ManageTargetsParams {
     /// Action to perform: "add", "remove", "list", or "set_default"
     pub action: String,
@@ -360,6 +504,210 @@ impl BevyMcp {
     ) -> Result<CallToolResult, McpError> {
         let p = params.0;
         self.brp_call(p.target.as_deref(), "rpc.discover", json!({}))
+            .await
+    }
+
+    #[tool(description = "Capture a screenshot of the primary window and save it to a file. Requires the Bevy app to have the png feature enabled.")]
+    async fn screenshot(
+        &self,
+        params: Parameters<ScreenshotParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let brp_params = json!({ "path": p.path });
+        self.brp_call(p.target.as_deref(), "brp_extras/screenshot", brp_params)
+            .await
+    }
+
+    #[tool(description = "Schedule a graceful shutdown of the Bevy app.")]
+    async fn shutdown(
+        &self,
+        params: Parameters<ShutdownParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        self.brp_call(p.target.as_deref(), "brp_extras/shutdown", json!({}))
+            .await
+    }
+
+    #[tool(description = "Change the title of the primary window.")]
+    async fn set_window_title(
+        &self,
+        params: Parameters<SetWindowTitleParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let brp_params = json!({ "title": p.title });
+        self.brp_call(p.target.as_deref(), "brp_extras/set_window_title", brp_params)
+            .await
+    }
+
+    #[tool(description = "Get FPS and frame time diagnostics from the Bevy app.")]
+    async fn get_diagnostics(
+        &self,
+        params: Parameters<GetDiagnosticsParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        self.brp_call(p.target.as_deref(), "brp_extras/get_diagnostics", json!({}))
+            .await
+    }
+
+    #[tool(description = "Simulate keyboard input with a press-hold-release cycle. All keys are pressed simultaneously and held for the specified duration.")]
+    async fn send_keys(
+        &self,
+        params: Parameters<SendKeysParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({ "keys": p.keys });
+        if let Some(duration_ms) = p.duration_ms {
+            brp_params["duration_ms"] = json!(duration_ms);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/send_keys", brp_params)
+            .await
+    }
+
+    #[tool(description = "Type text sequentially, one character per frame, with proper shift handling for uppercase and symbols.")]
+    async fn type_text(
+        &self,
+        params: Parameters<TypeTextParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let brp_params = json!({ "text": p.text });
+        self.brp_call(p.target.as_deref(), "brp_extras/type_text", brp_params)
+            .await
+    }
+
+    #[tool(description = "Perform a single mouse click (press and immediate release). Button values: Left, Right, Middle, Back, Forward.")]
+    async fn click_mouse(
+        &self,
+        params: Parameters<ClickMouseParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({ "button": p.button });
+        if let Some(window) = p.window {
+            brp_params["window"] = json!(window);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/click_mouse", brp_params)
+            .await
+    }
+
+    #[tool(description = "Perform a double click with configurable delay between clicks. Button values: Left, Right, Middle, Back, Forward.")]
+    async fn double_click_mouse(
+        &self,
+        params: Parameters<DoubleClickMouseParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({ "button": p.button });
+        if let Some(delay_ms) = p.delay_ms {
+            brp_params["delay_ms"] = json!(delay_ms);
+        }
+        if let Some(window) = p.window {
+            brp_params["window"] = json!(window);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/double_click_mouse", brp_params)
+            .await
+    }
+
+    #[tool(description = "Press and hold a mouse button for a specified duration. Button values: Left, Right, Middle, Back, Forward.")]
+    async fn send_mouse_button(
+        &self,
+        params: Parameters<SendMouseButtonParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({ "button": p.button });
+        if let Some(duration_ms) = p.duration_ms {
+            brp_params["duration_ms"] = json!(duration_ms);
+        }
+        if let Some(window) = p.window {
+            brp_params["window"] = json!(window);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/send_mouse_button", brp_params)
+            .await
+    }
+
+    #[tool(description = "Move the mouse cursor by delta or to an absolute position. Provide exactly one of delta or position.")]
+    async fn move_mouse(
+        &self,
+        params: Parameters<MoveMouseParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({});
+        if let Some(delta) = p.delta {
+            brp_params["delta"] = json!(delta);
+        }
+        if let Some(position) = p.position {
+            brp_params["position"] = json!(position);
+        }
+        if let Some(window) = p.window {
+            brp_params["window"] = json!(window);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/move_mouse", brp_params)
+            .await
+    }
+
+    #[tool(description = "Perform a smooth drag with linear interpolation over a number of frames. Button values: Left, Right, Middle, Back, Forward.")]
+    async fn drag_mouse(
+        &self,
+        params: Parameters<DragMouseParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({
+            "button": p.button,
+            "start": p.start,
+            "end": p.end,
+            "frames": p.frames,
+        });
+        if let Some(window) = p.window {
+            brp_params["window"] = json!(window);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/drag_mouse", brp_params)
+            .await
+    }
+
+    #[tool(description = "Send mouse wheel scroll events. Unit values: Line or Pixel.")]
+    async fn scroll_mouse(
+        &self,
+        params: Parameters<ScrollMouseParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let mut brp_params = json!({
+            "x": p.x,
+            "y": p.y,
+            "unit": p.unit,
+        });
+        if let Some(window) = p.window {
+            brp_params["window"] = json!(window);
+        }
+        self.brp_call(p.target.as_deref(), "brp_extras/scroll_mouse", brp_params)
+            .await
+    }
+
+    #[tool(description = "Send a double-tap trackpad gesture (macOS).")]
+    async fn double_tap_gesture(
+        &self,
+        params: Parameters<DoubleTapGestureParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        self.brp_call(p.target.as_deref(), "brp_extras/double_tap_gesture", json!({}))
+            .await
+    }
+
+    #[tool(description = "Send a pinch gesture for zoom operations (macOS). Positive delta = zoom in, negative = zoom out.")]
+    async fn pinch_gesture(
+        &self,
+        params: Parameters<PinchGestureParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let brp_params = json!({ "delta": p.delta });
+        self.brp_call(p.target.as_deref(), "brp_extras/pinch_gesture", brp_params)
+            .await
+    }
+
+    #[tool(description = "Send a rotation gesture (macOS). Delta is in radians.")]
+    async fn rotation_gesture(
+        &self,
+        params: Parameters<RotationGestureParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let p = params.0;
+        let brp_params = json!({ "delta": p.delta });
+        self.brp_call(p.target.as_deref(), "brp_extras/rotation_gesture", brp_params)
             .await
     }
 
